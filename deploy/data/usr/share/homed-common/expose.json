@@ -73,6 +73,7 @@
   "windSpeed":                  {"type": "sensor", "unit": "m/s", "round": 1, "icon": "mdi:weather-windy"},
 
   "autoBrightness":             {"type": "toggle", "icon": "mdi:brightness-4"},
+  "autoRestart":                {"type": "toggle", "icon": "mdi:autorenew"},
   "backlight":                  {"type": "toggle", "icon": "mdi:brightness-4"},
   "boost":                      {"type": "toggle", "control": true, "icon": "mdi:fire"},
   "buzzerFeedback":             {"type": "toggle", "icon": "mdi:music"},
