@@ -206,49 +206,59 @@ void Expression::calculate(void)
     m_result = result.at(0);
 }
 
+QVariant Parser::fixPrecision(const QVariant &value)
+{
+    switch (value.userType())
+    {
+        case QMetaType::Float:  return QString::number(value.toFloat(), 'g', 7).toDouble();
+        case QMetaType::Double: return QString::number(value.toDouble(), 'g', 15).toDouble();
+        default:                return value;
+    }
+}
+
 QString Parser::transliterate(const QString& string)
 {
     QMap <QChar, QString> map =
-        {
-                    {u'а', "a"},
-                    {u'б', "b"},
-                    {u'в', "v"},
-                    {u'г', "g"},
-                    {u'д', "d"},
-                    {u'е', "e"},
-                    {u'ё', "e"},
-                    {u'ж', "zh"},
-                    {u'з', "z"},
-                    {u'и', "i"},
-                    {u'й', "y"},
-                    {u'к', "k"},
-                    {u'л', "l"},
-                    {u'м', "m"},
-                    {u'н', "n"},
-                    {u'о', "o"},
-                    {u'п', "p"},
-                    {u'р', "r"},
-                    {u'с', "s"},
-                    {u'т', "t"},
-                    {u'у', "u"},
-                    {u'ф', "f"},
-                    {u'х', "h"},
-                    {u'ц', "ts"},
-                    {u'ч', "ch"},
-                    {u'ш', "sh"},
-                    {u'щ', "sch"},
-                    {u'ъ', ""},
-                    {u'ы', "y"},
-                    {u'ь', ""},
-                    {u'э', "e"},
-                    {u'ю', "yu"},
-                    {u'я', "ya"},
-                    {u'і', "i"},
-                    {u'ї', "yi"},
-                    {u'є', "ye"},
-                    {u'ґ', "g"},
-                    {u'ў', "u"}
-        };
+    {
+        {u'а', "a"},
+        {u'б', "b"},
+        {u'в', "v"},
+        {u'г', "g"},
+        {u'д', "d"},
+        {u'е', "e"},
+        {u'ё', "e"},
+        {u'ж', "zh"},
+        {u'з', "z"},
+        {u'и', "i"},
+        {u'й', "y"},
+        {u'к', "k"},
+        {u'л', "l"},
+        {u'м', "m"},
+        {u'н', "n"},
+        {u'о', "o"},
+        {u'п', "p"},
+        {u'р', "r"},
+        {u'с', "s"},
+        {u'т', "t"},
+        {u'у', "u"},
+        {u'ф', "f"},
+        {u'х', "h"},
+        {u'ц', "ts"},
+        {u'ч', "ch"},
+        {u'ш', "sh"},
+        {u'щ', "sch"},
+        {u'ъ', ""},
+        {u'ы', "y"},
+        {u'ь', ""},
+        {u'э', "e"},
+        {u'ю', "yu"},
+        {u'я', "ya"},
+        {u'і', "i"},
+        {u'ї', "yi"},
+        {u'є', "ye"},
+        {u'ґ', "g"},
+        {u'ў', "u"}
+    };
 
     QString result;
 

@@ -60,6 +60,7 @@ class Parser
 
 public:
 
+    static QVariant fixPrecision(const QVariant &value);
     static QString transliterate(const QString& string);
 
     static QString formatValue(const QString &string);
