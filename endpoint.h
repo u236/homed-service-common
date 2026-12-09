@@ -54,7 +54,7 @@ class AbstractDeviceObject : public QObject
 public:
 
     AbstractDeviceObject(const QString &name) :
-        QObject(nullptr), m_version(0), m_name(name), m_active(true), m_discovery(true), m_cloud(true), m_availability(Availability::Unknown) {}
+        QObject(nullptr), m_version(0), m_name(name), m_active(true), m_discovery(false), m_cloud(false), m_availability(Availability::Unknown) {}
 
     inline quint8 version(void) { return m_version; }
     inline void setVersion(quint8 value) { m_version = value; }
