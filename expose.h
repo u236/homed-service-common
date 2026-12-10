@@ -20,7 +20,7 @@ public:
         AbstractMetaObject(name), m_multiple(false), m_discovery(false) {}
 
     virtual ~ExposeObject(void) {}
-    virtual QJsonObject request(void) { return QJsonObject(); };
+    virtual QJsonObject request(void) { return QJsonObject(); }
 
     inline QString component(void) { return m_component; }
 
@@ -38,7 +38,8 @@ public:
     static const QMap <QString, QList <QString>> &special(void);
     static void registerMetaTypes(void);
 
-    QString title(void);
+    QString getTitle(void);
+    QString getSuffix(void);
 
 protected:
 

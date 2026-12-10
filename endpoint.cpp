@@ -41,16 +41,16 @@ void AbstractDeviceObject::updateThermostatOptions(void)
 {
     QList <QString> properties = {"targetTemperature", "systemMode", "operationMode", "fanMode", "swingMode", "heatMode"};
 
-    for (int i = 0; i < properties.count(); i++)
+    for (auto it = m_options.begin(); it != m_options.end(); it++)
     {
-        QString property = properties.at(i);
+        QString property = it.key().split('_').value(0);
         QMap <QString, QVariant> option = property == "targetTemperature" ? QMap <QString, QVariant> {{"type", "number"}, {"unit", "°C"}} : QMap <QString, QVariant> {{"type", "select"}};
 
-        if (!m_options.contains(property))
+        if (!properties.contains(property))
             continue;
 
-        option.insert(m_options.value(property).toMap());
-        m_options.insert(property, option);
+        option.insert(it.value().toMap());
+        it.value() = option;
     }
 }
 
@@ -103,7 +103,7 @@ void AbstractDeviceObject::publishExposes(HOMEd *controller, const QString &addr
 void AbstractDeviceObject::publishDiscovery(HOMEd *controller, const Expose &expose, const QJsonObject &identity, const QJsonArray &availability, const QString &deviceTopic, const QString &endpointId, const QString &endpointName, const QString &uniqueId, const QString &haPrefix, bool haUpdate, bool remove)
 {
     QList <QString> list = {expose->name()}, trigger = {"action", "event", "scene"};
-    QString title = expose->title(), topic = deviceTopic, object;
+    QString title = expose->getTitle(), topic = deviceTopic, object;
     QJsonObject json;
 
     if (!endpointId.isEmpty())
@@ -222,11 +222,10 @@ void AbstractDeviceObject::publishTriggers(HOMEd *controller, const Expose &expo
 void AbstractDeviceObject::addExposeData(const Expose &expose, const QString &endpointId, const QString &endpointName, QMap <QString, QVariant> &data)
 {
     QVariant exposeOption = expose->option();
-    QString key = !endpointId.isEmpty() ? endpointId : "common", yandexType = expose->option("yandexType").toString(), suffix;
+    QString suffix = expose->getSuffix(), key = !endpointId.isEmpty() ? endpointId : "common", yandexType = expose->option("yandexType").toString();
     QMap <QString, QVariant> map = data.value(key).toMap(), options = map.value("options").toMap();
     QList <QString> list = expose->name().split('_'), items = map.value("items").toStringList(), properties = ExposeObject::special().value(list.value(0));
 
-    suffix = QRegExp("\\d+").exactMatch(list.value(1)) ? QString("_%1").arg(list.value(1)) : QString();
     items.append(expose->name());
     map.insert("items", QVariant(items));
 
@@ -251,10 +250,10 @@ void AbstractDeviceObject::addExposeData(const Expose &expose, const QString &en
     {
         for (int i = 0; i < properties.count(); i++)
         {
-            QString property = properties.at(i);
+            QString property = QString(properties.at(i)).append(suffix);
             QVariant option = expose->option(property);
 
-            if (property == "temperature" || property == "running" || !option.isValid())
+            if (properties.at(i) == "temperature" || properties.at(i) == "running" || !option.isValid())
                 continue;
 
             options.insert(property, option);

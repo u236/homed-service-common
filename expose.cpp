@@ -51,7 +51,7 @@ void ExposeObject::registerMetaTypes(void)
     qRegisterMetaType <ThermostatObject>    ("thermostatExpose");
 }
 
-QString ExposeObject::title(void)
+QString ExposeObject::getTitle(void)
 {
     QString title = option(m_name, "title").toString();
 
@@ -88,6 +88,12 @@ QString ExposeObject::title(void)
         QList <QString> list = m_name.split('_');
         return QRegExp("\\d+").exactMatch(list.value(1)) ? title.append(0x20).append(list.value(1)) : title;
     }
+}
+
+QString ExposeObject::getSuffix(void)
+{
+    QList <QString> list = m_name.split('_');
+    return QRegExp("\\d+").exactMatch(list.value(1)) ? QString("_%1").arg(list.value(1)) : QString();
 }
 
 QJsonObject BinaryObject::request(void)
@@ -312,12 +318,9 @@ QJsonObject LockObject::request(void)
 
 QJsonObject LightObject::request(void)
 {
-    QList <QString> list = m_name.split('_'), options = option().toStringList();
-    QString suffix;
+    QString suffix = getSuffix();
+    QList <QString> options = option().toStringList();
     QJsonObject json;
-
-    if (QRegExp("\\d+").exactMatch(list.value(1)))
-        suffix = QString("_%1").arg(list.value(1));
 
     if (options.contains("level"))
     {
@@ -387,12 +390,9 @@ QJsonObject MediaObject::request(void)
 
 QJsonObject CoverObject::request(void)
 {
-    QList <QString> list = m_name.split('_'), deviceClass = {"awning", "blind", "curtain", "garage", "gate", "shutter", "window"};
-    QString type = option().toString(), suffix;
+    QString suffix = getSuffix(), type = option().toString();
+    QList <QString> deviceClass = {"awning", "blind", "curtain", "garage", "gate", "shutter", "window"};
     QJsonObject json;
-
-    if (QRegExp("\\d+").exactMatch(list.value(1)))
-        suffix = QString("_%1").arg(list.value(1));
 
     json.insert("device_class", deviceClass.contains(type) ? type : type == "screen" ? "blind" : "curtain");
 
@@ -417,8 +417,9 @@ QJsonObject CoverObject::request(void)
 
 QJsonObject ThermostatObject::request(void)
 {
-    QList <QString> systemMode = option("systemMode", "enum").toStringList(), operationMode = option("operationMode", "enum").toStringList(), fanMode = option("fanMode", "enum").toStringList(), swingMode = option("swingMode", "enum").toStringList();
-    QMap <QString, QVariant> targetTemperature = option("targetTemperature").toMap();
+    QString suffix = getSuffix();
+    QList <QString> systemMode = option(QString("systemMode%1").arg(suffix), "enum").toStringList(), operationMode = option(QString("operationMode%1").arg(suffix), "enum").toStringList(), fanMode = option(QString("fanMode%1").arg(suffix), "enum").toStringList(), swingMode = option(QString("swingMode%1").arg(suffix), "enum").toStringList();
+    QMap <QString, QVariant> targetTemperature = option(QString("targetTemperature%1").arg(suffix)).toMap();
     QJsonObject json;
 
     if (systemMode.contains("fan"))
@@ -427,7 +428,7 @@ QJsonObject ThermostatObject::request(void)
     if (systemMode.isEmpty())
         systemMode.append("heat");
 
-    if (option("runningStatus").toBool())
+    if (option(QString("runningStatus%1").arg(suffix)).toBool())
     {
         QList <QString> list = {"heat", "cool", "fan_only"};
         QString actionTemplate;
@@ -438,12 +439,12 @@ QJsonObject ThermostatObject::request(void)
                 continue;
 
             if (!actionTemplate.isEmpty() && i)
-                actionTemplate.append(QString(" if value_json.systemMode == \"%1\" ").arg(list.at(i - 1)));
+                actionTemplate.append(QString(" if value_json.systemMode%1 == \"%2\" ").arg(suffix, list.at(i - 1)));
 
             actionTemplate.append(QString("else \"%1\"").arg(list.at(i) != "fan_only" ? QString(list.at(i)).append("ing") : "fan"));
         }
 
-        json.insert("action_template", QString("{{ \"idle\" if value_json.running == false %1 }}").arg(actionTemplate));
+        json.insert("action_template", QString("{{ \"idle\" if value_json.running%1 == false %2 }}").arg(suffix, actionTemplate));
         json.insert("action_topic", m_stateTopic);
     }
 
@@ -451,10 +452,10 @@ QJsonObject ThermostatObject::request(void)
     {
         json.insert("preset_modes", QJsonArray::fromStringList(operationMode));
 
-        json.insert("preset_mode_value_template", "{{ value_json.operationMode }}");
+        json.insert("preset_mode_value_template", QString("{{ value_json.operationMode%1 }}").arg(suffix));
         json.insert("preset_mode_state_topic", m_stateTopic);
 
-        json.insert("preset_mode_command_template", "{\"operationMode\":\"{{ value }}\"}");
+        json.insert("preset_mode_command_template", QString("{\"operationMode%1\":\"{{ value }}\"}").arg(suffix));
         json.insert("preset_mode_command_topic", m_commandTopic);
     }
 
@@ -462,10 +463,10 @@ QJsonObject ThermostatObject::request(void)
     {
         json.insert("fan_modes", QJsonArray::fromStringList(fanMode));
 
-        json.insert("fan_mode_state_template", "{{ value_json.fanMode }}");
+        json.insert("fan_mode_state_template", QString("{{ value_json.fanMode%1 }}").arg(suffix));
         json.insert("fan_mode_state_topic", m_stateTopic);
 
-        json.insert("fan_mode_command_template", "{\"fanMode\":\"{{ value }}\"}");
+        json.insert("fan_mode_command_template", QString("{\"fanMode%1\":\"{{ value }}\"}").arg(suffix));
         json.insert("fan_mode_command_topic", m_commandTopic);
     }
 
@@ -473,10 +474,10 @@ QJsonObject ThermostatObject::request(void)
     {
         json.insert("swing_modes", QJsonArray::fromStringList(swingMode));
 
-        json.insert("swing_mode_state_template", "{{ value_json.swingMode }}");
+        json.insert("swing_mode_state_template", QString("{{ value_json.swingMode%1 }}").arg(suffix));
         json.insert("swing_mode_state_topic", m_stateTopic);
 
-        json.insert("swing_mode_command_template", "{\"swingMode\":\"{{ value }}\"}");
+        json.insert("swing_mode_command_template", QString("{\"swingMode%1\":\"{{ value }}\"}").arg(suffix));
         json.insert("swing_mode_command_topic", m_commandTopic);
     }
 
@@ -491,19 +492,19 @@ QJsonObject ThermostatObject::request(void)
 
     json.insert("modes", QJsonArray::fromStringList(systemMode));
 
-    json.insert("mode_state_template", "{{ \"fan_only\" if value_json.systemMode == \"fan\" else value_json.systemMode }}");
+    json.insert("mode_state_template", QString("{{ \"fan_only\" if value_json.systemMode%1 == \"fan\" else value_json.systemMode%1 }}").arg(suffix));
     json.insert("mode_state_topic", m_stateTopic);
 
-    json.insert("mode_command_template", "{\"systemMode\":\"{{ \"fan\" if value == \"fan_only\" else value }}\"}");
+    json.insert("mode_command_template", QString("{\"systemMode%1\":\"{{ \"fan\" if value == \"fan_only\" else value }}\"}").arg(suffix));
     json.insert("mode_command_topic", m_commandTopic);
 
-    json.insert("current_temperature_template", "{{ value_json.temperature }}");
+    json.insert("current_temperature_template", QString("{{ value_json.temperature%1 }}").arg(suffix));
     json.insert("current_temperature_topic", m_stateTopic);
 
-    json.insert("temperature_state_template", "{{ value_json.targetTemperature }}");
+    json.insert("temperature_state_template", QString("{{ value_json.targetTemperature%1 }}").arg(suffix));
     json.insert("temperature_state_topic", m_stateTopic);
 
-    json.insert("temperature_command_template", "{\"targetTemperature\":{{ value }}}");
+    json.insert("temperature_command_template", QString("{\"targetTemperature%1\":{{ value }}}").arg(suffix));
     json.insert("temperature_command_topic", m_commandTopic);
 
     return json;
