@@ -16,7 +16,7 @@
   - "chmod +x deploy/data/DEBIAN/prerm"
   - "fakeroot dpkg-deb --build deploy/data"
   - "mv deploy/data.deb ${PACKAGE_FILE}"
-  - "reprepro -b /var/www/apt.homed.dev -C main includedeb debian ${PACKAGE_FILE}"
+  - "reprepro -b /data/www/apt.homed.dev -C main includedeb debian ${PACKAGE_FILE}"
   artifacts:
     paths:
     - ${PACKAGE_FILE}
@@ -30,7 +30,7 @@
   stage: deploy
   variables:
     PACKAGE_FILE: ${NAME}_${CI_COMMIT_TAG}_${ARCHITECTURE}.ipk
-    FEED_DIR: /var/www/opkg.homed.dev/${ARCHITECTURE}
+    FEED_DIR: /data/www/opkg.homed.dev/${ARCHITECTURE}
   script:
   - "[[ -n ${PACKAGE_EXTRA} ]] && sh -c \"${PACKAGE_EXTRA}\""
   - "mkdir -p deploy/data/etc/init.d"
@@ -66,7 +66,7 @@
   stage: deploy
   variables:
     PACKAGE_FILE: ${NAME}-${CI_COMMIT_TAG}.apk
-    FEED_DIR: /var/www/apk.homed.dev/${ARCHITECTURE}
+    FEED_DIR: /data/www/apk.homed.dev/${ARCHITECTURE}
   script:
   - "[[ -n ${PACKAGE_EXTRA} ]] && sh -c \"${PACKAGE_EXTRA}\""
   - "mkdir -p deploy/data/etc/init.d"
@@ -75,11 +75,11 @@
   - "cp deploy/procd/${NAME} deploy/data/etc/init.d"
   - "cp ${NAME}-openwrt-${ARCHITECTURE} deploy/data/usr/bin/${NAME}"
   - "chmod +x deploy/data/etc/init.d/${NAME}"
-  - "ARGS=$(sed 's/ = /:/; s/.*/-I \"&\"/' deploy/apk/.pkginfo | tr '\\n' ' '); eval fakeroot apk mkpkg --sign /opt/apk/apk.key -I version:${CI_COMMIT_TAG} -I arch:${ARCHITECTURE} $ARGS --script post-install:deploy/apk/.post-install --script post-upgrade:deploy/apk/.post-upgrade --script pre-deinstall:deploy/apk/.pre-deinstall -F deploy/data -o ${PACKAGE_FILE}"
+  - "ARGS=$(sed 's/ = /:/; s/.*/-I \"&\"/' deploy/apk/.pkginfo | tr '\\n' ' '); eval fakeroot /opt/apk/apk mkpkg --sign /opt/apk/apk.key -I version:${CI_COMMIT_TAG} -I arch:${ARCHITECTURE} $ARGS --script post-install:deploy/apk/.post-install --script post-upgrade:deploy/apk/.post-upgrade --script pre-deinstall:deploy/apk/.pre-deinstall -F deploy/data -o ${PACKAGE_FILE}"
   - "mkdir -p ${FEED_DIR}"
   - "rm -f ${FEED_DIR}/${NAME}-[0-9]*.apk"
   - "cp ${PACKAGE_FILE} ${FEED_DIR}"
-  - "apk mkndx --allow-untrusted --sign /opt/apk/apk.key -o ${FEED_DIR}/packages.adb ${FEED_DIR}/*.apk"
+  - "/opt/apk/apk mkndx --allow-untrusted --sign /opt/apk/apk.key -o ${FEED_DIR}/packages.adb ${FEED_DIR}/*.apk"
   artifacts:
     paths:
     - ${PACKAGE_FILE}
@@ -93,7 +93,7 @@
   stage: deploy
   variables:
     PACKAGE_FILE: ${NAME}_${CI_COMMIT_TAG}_${ARCHITECTURE}.ipk
-    FEED_DIR: /var/www/entware.homed.su/${ARCHITECTURE}
+    FEED_DIR: /data/www/entware.homed.su/${ARCHITECTURE}
   script:
   - "[[ -n ${PACKAGE_EXTRA} ]] && sh -c \"${PACKAGE_EXTRA}\""
   - "[[ -f deploy/data/etc/homed/${NAME}.conf ]] && sed -i -e \"s\\=/opt/${NAME}\\=/opt/var/lib/${NAME}\\g\" -e \"s\\=/var/log\\=/opt/var/log\\g\" deploy/data/etc/homed/${NAME}.conf && mkdir -p deploy/data/opt/etc/homed && mv deploy/data/etc/homed/${NAME}.conf deploy/data/opt/etc/homed && rm -r deploy/data/etc"
