@@ -11,7 +11,7 @@ HOMEd::HOMEd(const QString &version, const QString &configFile, bool multiple) :
     QDate date = QDate::currentDate();
 
     m_coreServices = {"automation", "cloud", "recorder", "web"};
-    m_deviceServices = {"zigbee", "matter", "modbus"};
+    m_deviceServices = {"zigbee", "matter", "ble", "modbus"};
 
     m_config = new QSettings(configFile.isEmpty() ? QString("/etc/homed/%1.conf").arg(QCoreApplication::applicationName()) : configFile, QSettings::IniFormat, this);
     m_watcher->addPath(m_config->fileName());
@@ -206,7 +206,8 @@ QString HOMEd::deviceId(const QJsonObject &json, const QString &type)
     {
         case 0:  return json.value("ieeeAddress").toString();                                                  // zigbee
         case 1:  return json.value("nodeId").toString();                                                       // matter
-        case 2:  return QString("%1.%2").arg(json.value("portId").toInt()).arg(json.value("slaveId").toInt()); // modbus
+        case 2:  return json.value("address").toString();                                                      // ble
+        case 3:  return QString("%1.%2").arg(json.value("portId").toInt()).arg(json.value("slaveId").toInt()); // modbus
         default: return json.value("id").toString();
     }
 }

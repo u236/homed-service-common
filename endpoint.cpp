@@ -169,6 +169,9 @@ void AbstractDeviceObject::publishTriggers(HOMEd *controller, const Expose &expo
     QList <QString> items = data.type() == QVariant::Map ? QVariant(data.toMap().values()).toStringList() : data.toStringList(), list = expose->name().split('_');
     QJsonObject json;
 
+    if (items.isEmpty())
+        return;
+
     for (int i = 0; i < items.count(); i++)
     {
         QString subtype = items.at(i);
