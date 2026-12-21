@@ -14,6 +14,7 @@ static const QMap <QString, QString> abbreviations =
     {"pm4",         "PM4"},
     {"pm10",        "PM10"},
     {"pm25",        "PM2.5"},
+    {"rssi",        "RSSI"},
     {"sg",          "SG"},
     {"tds",         "TDS"},
     {"uv",          "UV"},
