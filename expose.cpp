@@ -122,7 +122,7 @@ QJsonObject BinaryObject::request(void)
 
 QJsonObject SensorObject::request(void)
 {
-    QList <QString> valueTemplate = {QString("value_json.%1").arg(m_name)}, forceUpdate = {"action", "event", "scene"}, diagnostic = {"battery", "messageCount", "linkQuality"};
+    QList <QString> valueTemplate = {QString("value_json.%1").arg(m_name)}, forceUpdate = {"action", "event", "scene"}, diagnostic = {"battery", "messageCount", "linkQuality", "rssi"};
     QMap <QString, QVariant> options = option().toMap();
     QJsonObject json;
 
