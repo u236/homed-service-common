@@ -139,9 +139,6 @@ QJsonObject SensorObject::request(void)
         json.insert("state_class", state == "increasing" ? "total_increasing" : state);
     }
 
-    if (options.contains("round"))
-        valueTemplate.append(QString("round(%1)").arg(options.value("round").toInt()));
-
     if (diagnostic.contains(m_name) || options.value("diagnostic").toBool())
         json.insert("entity_category", "diagnostic");
 
@@ -150,6 +147,9 @@ QJsonObject SensorObject::request(void)
 
     if (options.contains("unit"))
         json.insert("unit_of_measurement", options.value("unit").toString());
+
+    if (options.contains("round"))
+        json.insert("suggested_display_precision", options.value("round").toInt());
 
     if (options.contains("icon"))
         json.insert("icon", options.value("icon").toString());
