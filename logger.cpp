@@ -44,17 +44,19 @@ void setLogFile(const QString &value)
 void logger(QtMsgType type, const QMessageLogContext &, const QString &message)
 {
     QMutexLocker lock(&mutex);
-    QString timestamp = QDateTime::currentDateTime().toString("yyyy.MM.dd hh:mm:ss.zzz"), data;
+    QString timestamp, data;
 
     if (service.isEmpty())
         service = QCoreApplication::applicationName().split('-').last().append(':').leftJustified(11);
+
+    if (enabled || timestamps)
+        timestamp = QDateTime::currentDateTime().toString("yyyy.MM.dd hh:mm:ss.zzz");
 
     data = QString("(%1) %2 %3").arg(typeString(type), service, formatMessage(message));
 
     if (enabled && file.open(QIODevice::WriteOnly | QIODevice::Append))
     {
-        QTextStream stream(&file);
-        stream << QString("%1 %2").arg(timestamp, data) << Qt::endl;
+        file.write(QString("%1 %2\n").arg(timestamp, data).toUtf8());
         file.close();
     }
 
